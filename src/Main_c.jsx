@@ -4,20 +4,26 @@ import ClaudeRecipe from "./components/ClaudeRecipe"
 import { getRecipeFromChefClaude } from "./ai"
 
 export default function Main() {
- const [ingredients, setIngredients] = React.useState([])
+ const [ingredients, setIngredients] = React.useState(
+  ["chicken", "all the main spices", "corn", "heavy cream", "pasta"]
+ )
  const [recipe, setRecipe] = React.useState("")
+ const recipeSection = React.useRef(null)
+
+ React.useEffect(() => {
+  if (recipe !== "" && recipeSection.current !== null) {
+   // recipeSection.current.scrollIntoView({behavior: "smooth"})
+   const yCoord = recipeSection.current.getBoundingClientRect().top + window.scrollY
+   window.scroll({
+    top: yCoord,
+    behavior: "smooth"
+   })
+  }
+ }, [recipe])
 
  async function getRecipe() {
-  console.log("Get recipe button clicked")
-
-  try {
-   const recipeMarkdown = await getRecipeFromChefClaude(ingredients)
-   console.log("Recipe result:", recipeMarkdown)
-   setRecipe(recipeMarkdown)
-  } catch (error) {
-   console.error("Claude API error:", error)
-   setRecipe("Sorry, something went wrong getting the recipe.")
-  }
+  const recipeMarkdown = await getRecipeFromChefClaude(ingredients)
+  setRecipe(recipeMarkdown)
  }
 
  function addIngredient(formData) {
@@ -39,6 +45,7 @@ export default function Main() {
 
    {ingredients.length > 0 &&
     <IngredientsList
+     ref={recipeSection}
      ingredients={ingredients}
      getRecipe={getRecipe}
     />
